@@ -1,3 +1,6 @@
+import java.io.BufferedReader;
+import java.io.IOException;
+import java.io.InputStreamReader;
 
 public class TestingMatrizAdjunta{
 
@@ -11,6 +14,36 @@ public class TestingMatrizAdjunta{
             }
             System.out.println();
         }
-        System.out.println("----------------------------");
+    }
+
+    public static void main(String[] args) throws IOException{
+        MatrizAdjuntaFiles maf = new MatrizAdjuntaFiles();
+        BufferedReader bufer = new BufferedReader(new InputStreamReader(System.in));
+        String fileName;
+        double[][] matrix;
+        double[][] cofactor;
+        double[][] adjoint;
+        double det;
+
+        System.out.println("=============================================");
+        System.out.println("     MATRIZ ADJUNTA (Cofactores)   ");
+        
+        // Leer matriz desde archivo
+        System.out.print("\nIngresa el nombre del archivo con la matriz: ");
+        fileName = bufer.readLine();
+        matrix = maf.readMatrixFromFile(fileName);
+        
+        if (matrix == null){
+            System.out.println("Error al cargar la matriz.");
+            return;
+        }
+        
+        // Mostrar matriz original
+        printMatrix(matrix, "*** MATRIZ ORIGINAL ***");
+        
+        // Calcular determinante
+        System.out.println("\n>>> Calculando determinante...");
+        det = maf.calculateDeterminant(matrix);
+        System.out.println("Determinante: " + String.format("%.6f", det));
     }
 }

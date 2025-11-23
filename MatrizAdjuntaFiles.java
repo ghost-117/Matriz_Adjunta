@@ -1,3 +1,8 @@
+import java.io.BufferedReader;
+import java.io.File;
+import java.io.FileReader;
+import java.io.FileWriter;
+import java.io.PrintWriter;
 
 public class MatrizAdjuntaFiles{
 
@@ -29,6 +34,7 @@ public class MatrizAdjuntaFiles{
             }
             subi++;
         }
+        
         return submatrix;
     }
 
@@ -130,7 +136,159 @@ public class MatrizAdjuntaFiles{
                     result[i][j] += matrix[i][k] * adjoint[k][j];
                 }
             }
-        }   
+        }
+        
         return result;
     }
+
+    // Contar líneas de un archivo
+    int countFileLines(String fileName){
+        File file;
+        FileReader reader;
+        BufferedReader bufer;
+        int numLines = 0;
+
+        try{
+            file = new File("C:\\Archivos\\" + fileName);
+            reader = new FileReader(file);
+            bufer = new BufferedReader(reader);
+            while ( (bufer.readLine()) != null ){
+                numLines++;
+            }
+            reader.close();
+        }catch( Exception e ) {
+            System.out.println("Error al leer el archivo: " + e.toString());
+        }
+        return numLines;
+    }
+
+    // Leer matriz desde archivo
+    public double[][] readMatrixFromFile(String fileName){
+        File file;
+        FileReader reader;
+        BufferedReader bufer;
+        String linea;
+        double[][] matrix = null;
+        
+        try{
+            file = new File("C:\\Archivos\\" + fileName);
+            reader = new FileReader(file);
+            bufer = new BufferedReader(reader);
+            
+            // Primera línea: tamaño de la matriz
+            linea = bufer.readLine();
+            int n = Integer.parseInt(linea.trim());
+            matrix = new double[n][n];
+            
+            // Leer cada fila de la matriz
+            for (int i = 0; i < n; i++){
+                linea = bufer.readLine();
+                String[] valores = linea.trim().split("\\s+");
+                for (int j = 0; j < n; j++){
+                    matrix[i][j] = Double.parseDouble(valores[j]);
+                }
+            }
+            
+            reader.close();
+        } catch(Exception e){
+            System.out.println("Error al leer el archivo: " + e.toString());
+        }
+        
+        return matrix;
+    }
+
+    // Escribir matriz en archivo
+    public void writeMatrixToFile(String fileName, double[][] matrix, String titulo){
+        FileWriter file;
+        PrintWriter writer;
+        
+        try{
+            file = new FileWriter("c:\\Archivos\\" + fileName);
+            writer = new PrintWriter(file);
+            writer.println(titulo);
+            writer.println("========================================");
+            
+            int n = matrix.length;
+            for (int i = 0; i < n; i++){
+                for (int j = 0; j < n; j++){
+                    writer.printf("%.4f\t", matrix[i][j]);
+                }
+                writer.println();
+            }
+            file.close();
+        } catch(Exception e){
+            System.out.println("Error al crear el archivo: " + e.toString());
+        }
+    }
+
+    // Escribir reporte completo
+    public void writeCompleteReport(String fileName, double[][] original, 
+    double[][] cofactor, double[][] adjoint, 
+    double det, double[][] verification){
+        FileWriter file;
+        PrintWriter writer;
+        
+        try{
+            file = new FileWriter("c:\\Archivos\\" + fileName);
+            writer = new PrintWriter(file);
+            int n = original.length;
+            writer.println("       REPORTE DE MATRIZ ADJUNTA");
+            writer.println("=============================================\n");
+            
+            writer.println("--- MATRIZ ORIGINAL ---");
+            for (int i = 0; i < n; i++){
+                for (int j = 0; j < n; j++){
+                    writer.printf("%.4f\t", original[i][j]);
+                }
+                writer.println();
+            }
+            
+            writer.println("\n--- DETERMINANTE ---");
+            writer.printf("det(A) = %.6f\n", det);
+            
+            writer.println("\n--- MATRIZ DE COFACTORES ---");
+            for (int i = 0; i < n; i++){
+                for (int j = 0; j < n; j++){
+                    writer.printf("%.4f\t", cofactor[i][j]);
+                }
+                writer.println();
+            }
+            
+            writer.println("\n--- MATRIZ ADJUNTA (Transpuesta de Cofactores) ---");
+            for (int i = 0; i < n; i++){
+                for (int j = 0; j < n; j++){
+                    writer.printf("%.4f\t", adjoint[i][j]);
+                }
+                writer.println();
+            }
+            
+            writer.println("\n--- VERIFICACIÓN: A × adj(A) ---");
+            for (int i = 0; i < n; i++){
+                for (int j = 0; j < n; j++){
+                    writer.printf("%.4f\t", verification[i][j]);
+                }
+                writer.println();
+            }
+            writer.println("\n(Debe ser det(A) × I)");
+            writer.printf("det(A) = %.6f\n", det);
+            
+            writer.println("\n=============================================");
+            file.close();
+        } catch(Exception e){
+            System.out.println("Error al crear el archivo: " + e.toString());
+        }
+    }
+
+    // Mostrar matriz en consola
+    public void displayMatrix(double[][] matrix, String titulo){
+        System.out.println("\n" + titulo);
+        int n = matrix.length;
+        for (int i = 0; i < n; i++){
+            for (int j = 0; j < n; j++){
+                System.out.printf("%.4f\t", matrix[i][j]);
+            }
+            System.out.println();
+        }
+    }
+
 }
